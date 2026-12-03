@@ -16,6 +16,7 @@ jobs:
         run: docker build --tag commission-calculator:${{ github.sha }} .
       - name: Check nginx and HTTP health
         run: |
+          test "$(docker run --rm --entrypoint id commission-calculator:${{ github.sha }} -u)" != 0
           docker run --rm --entrypoint nginx commission-calculator:${{ github.sha }} -t
           docker run --detach --name calculator -p 127.0.0.1:8080:8080 commission-calculator:${{ github.sha }}
           trap 'docker rm --force calculator' EXIT
@@ -29,7 +30,7 @@ jobs:
       - name: Generate SBOM
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          version: v0.76.1
+          version: v0.77.0
           image-ref: commission-calculator:${{ github.sha }}
           format: cyclonedx
           output: sbom.cdx.json
@@ -40,7 +41,7 @@ jobs:
       - name: Scan production image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          version: v0.76.1
+          version: v0.77.0
           image-ref: commission-calculator:${{ github.sha }}
           severity: HIGH,CRITICAL
           exit-code: '1'
